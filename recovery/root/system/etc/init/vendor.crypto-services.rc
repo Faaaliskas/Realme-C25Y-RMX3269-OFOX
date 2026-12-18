@@ -31,6 +31,12 @@ service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-ser
     disabled
     seclabel u:r:recovery:s0
 
+on property:twrp.vendor.crypto=0
+    # Format Data must unmount /vendor before destroying super logical
+    # partitions, but running vendor HALs keep files mapped in /vendor open.
+    stop vendor.unisoc.keymaster-4-1
+    stop vendor.gatekeeper-1-0
+
 on property:twrp.vendor.crypto=1
     # /vendor is mounted by Setup_Fstab_Partitions() before this property is set.
     wait /dev/trusty-ipc-dev0 5

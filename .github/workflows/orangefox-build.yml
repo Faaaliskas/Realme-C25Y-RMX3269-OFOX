@@ -103,6 +103,7 @@ jobs:
         fi
         echo "Patching $TARGET_PM..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager.py "$TARGET_PM"
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_unmap.py "$TARGET_PM"
 
         TARGET_METADATA=$(find ~/fox_work/system/vold -name MetadataCrypt.cpp | head -n 1)
         if [ -z "$TARGET_METADATA" ]; then
@@ -195,9 +196,25 @@ jobs:
         cd ~/fox_work/$OUT_DIR
         ls -la
         find . -maxdepth 2 -name "OrangeFox*.zip" -exec cp {} $GITHUB_WORKSPACE/output/ \;
-        find . -maxdepth 2 -name "OrangeFox*.img" -exec cp {} $GITHUB_WORKSPACE/output/ \;
-        find . -maxdepth 2 -name "recovery.img" -exec cp {} $GITHUB_WORKSPACE/output/ \;
-        
+
+        # The raw build images are not flashable on RMX3269 (they lack the
+        # stock boot header/AVB layout). Ship only the repacked boot.img that
+        # the previous step generated, plus the installer ZIP.
+        rm -f $GITHUB_WORKSPACE/output/OrangeFox*.img $GITHUB_WORKSPACE/output/recovery.img
+        cat > $GITHUB_WORKSPACE/output/FLASHING.txt <<'EOF'
+        RMX3269 OrangeFox R12.0_2 recovery artifact
+
+        Flash ONLY boot.img. It is the repacked image with the stock boot header
+        and AVB layout, intended for boot_a and boot_b (this device stores recovery
+        in boot). For example, flash boot.img to both boot_a and boot_b with
+        spd_dump-it (SPD) or fastboot.
+
+        Do NOT flash an un-repacked OrangeFox*.img or recovery.img: those are not
+        included in this artifact and will not boot properly on RMX3269.
+
+        The OrangeFox-*.zip is an installer ZIP, not a boot image.
+        EOF
+        sha256sum $GITHUB_WORKSPACE/output/boot.img $GITHUB_WORKSPACE/output/OrangeFox*.zip $GITHUB_WORKSPACE/output/FLASHING.txt > $GITHUB_WORKSPACE/output/SHA256SUMS.txt
         ls -la $GITHUB_WORKSPACE/output/
     - name: Upload OrangeFox Artifacts
       uses: actions/upload-artifact@v4
