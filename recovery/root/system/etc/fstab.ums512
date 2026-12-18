@@ -1,0 +1,6 @@
+# OrangeFox recovery fallback fstab for ums512.
+# Used only by TWFunc::Find_Fstab() when /vendor/etc/fstab.ums512 is absent.
+# Matches stock vendor fstab for Android 11 (metadata/FBE v2 userdata).
+
+/dev/block/by-name/userdata /data     f2fs noatime,nosuid,nodev,discard,inline_xattr,inline_data,inlinecrypt latemount,wait,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption,check,reservedsize=128M,checkpoint=fs,formattable
+/dev/block/by-name/metadata /metadata ext4 nodev,noatime,nosuid,errors=panic wait,formattable,first_stage_mount,check

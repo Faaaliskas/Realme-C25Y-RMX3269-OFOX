@@ -94,6 +94,34 @@ jobs:
           exit 1
         fi
 
+    - name: Patch OrangeFox Crypto Startup
+      run: |
+        TARGET_PM=$(find ~/fox_work/bootable -name partitionmanager.cpp | head -n 1)
+        if [ -z "$TARGET_PM" ]; then
+          echo "Error: partitionmanager.cpp not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_PM..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager.py "$TARGET_PM"
+
+        TARGET_METADATA=$(find ~/fox_work/system/vold -name MetadataCrypt.cpp | head -n 1)
+        if [ -z "$TARGET_METADATA" ]; then
+          echo "Error: system/vold/MetadataCrypt.cpp not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_METADATA..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_metadata_crypt.py "$TARGET_METADATA"
+
+    - name: Patch Recovery keystore2 Init Rule
+      run: |
+        KEYSTORE2_RC="$HOME/fox_work/bootable/recovery/etc/init/keystore2.rc"
+        if [ ! -f "$KEYSTORE2_RC" ]; then
+          echo "Error: $KEYSTORE2_RC not found!"
+          exit 1
+        fi
+        echo "Patching $KEYSTORE2_RC..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_keystore2_rc.py "$KEYSTORE2_RC"
+
     - name: Build OrangeFox Recovery
       run: |
         set -x
@@ -126,6 +154,28 @@ jobs:
         fi
         echo "Successfully selected target: $TARGET_PRODUCT for device $TARGET_DEVICE"
         mka bootimage -j$(nproc --all)
+
+    - name: Repack and Verify boot.img with Stock Header and AVB
+      run: |
+        set -e
+        cd ~/fox_work
+        mkdir -p "$GITHUB_WORKSPACE/output"
+        BUILT_BOOT="out/target/product/${{ env.DEVICE }}/boot.img"
+        if [ ! -f "$BUILT_BOOT" ]; then
+          BUILT_BOOT="out/target/product/${{ env.DEVICE }}/recovery.img"
+        fi
+        if [ ! -f "$BUILT_BOOT" ]; then
+          echo "Error: neither boot.img nor recovery.img was produced!"
+          exit 1
+        fi
+        python3 "${{ env.DEVICE_PATH }}/tools/repack_boot.py" \
+          --built "$BUILT_BOOT" \
+          --kernel "${{ env.DEVICE_PATH }}/prebuilt/kernel" \
+          --dtb "${{ env.DEVICE_PATH }}/prebuilt/dtb.img" \
+          --mkbootimg "out/host/linux-x86/bin/mkbootimg" \
+          --avbtool "external/avb/avbtool" \
+          --key "external/avb/test/data/testkey_rsa4096.pem" \
+          --output "$GITHUB_WORKSPACE/output/boot.img"
 
     - name: Copy Output Files
       id: check_files

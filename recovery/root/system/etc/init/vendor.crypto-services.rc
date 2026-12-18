@@ -1,0 +1,44 @@
+# Vendor crypto HALs for RMX3269 recovery metadata decryption.
+#
+# Recovery init does not parse /vendor/etc/init, so the two stock vendor HALs
+# needed to unwrap the metadata encryption key are declared here.  Only
+# Keymaster and Gatekeeper are started: on a normal boot the stock init starts
+# these two from class early_hal/hal, while rpmbserver, sprdstorageproxyd,
+# tsupplicant and keymaster_ready are cali/factory/boot-completed helpers and
+# are not required before /data is decrypted.
+#
+# Keystore2 (12.1) connects to the TEE Keymaster HAL while constructing its
+# mandatory TEE security level, so it must be started after /vendor is mounted
+# and the vendor HAL has been launched.  partitionmanager sets
+# twrp.vendor.crypto=1 immediately before Decrypt_Data().
+
+service vendor.unisoc.keymaster-4-1 /vendor/bin/hw/android.hardware.keymaster@4.1-unisoc.service
+    class early_hal
+    user system
+    group system drmrpc
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service.trusty
+    class hal
+    user system
+    group system
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:twrp.vendor.crypto=1
+    # /vendor is mounted by Setup_Fstab_Partitions() before this property is set.
+    wait /dev/trusty-ipc-dev0 5
+
+    # Make sure the binder context managers are up before the vendor HALs
+    # register and before keystore2 publishes its AIDL service.
+    start hwservicemanager
+    start servicemanager
+
+    # keystore2 is not started by its own rc any more; start it now that
+    # /vendor and the Keymaster HAL are being brought up.
+    start vendor.unisoc.keymaster-4-1
+    start vendor.gatekeeper-1-0
+    start keystore2
+
+    setprop twrp.vendor.crypto.ready 1

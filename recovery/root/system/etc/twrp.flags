@@ -13,6 +13,7 @@
 /teecfg                  emmc     /dev/block/by-name/teecfg                    flags=display="TEE Config";slotselect;backup=1
 /misc                    emmc     /dev/block/by-name/misc                      flags=display=misc;backup=1
 /metadata                ext4     /dev/block/by-name/metadata                  flags=display=metadata;backup=1
+/data                    f2fs     /dev/block/by-name/userdata                  flags=display=Userdata;backup=1
 /socko                   ext4     /dev/block/by-name/socko                     flags=display=socko;slotselect;backup=1
 /odmko                   ext4     /dev/block/by-name/odmko                     flags=display=odmko;slotselect;backup=1
 /super                   emmc     /dev/block/by-name/super                     flags=display=super;backup=1;flashimg=1
