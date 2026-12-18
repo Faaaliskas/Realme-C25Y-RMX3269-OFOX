@@ -112,6 +112,14 @@ jobs:
         echo "Patching $TARGET_METADATA..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_metadata_crypt.py "$TARGET_METADATA"
 
+        TARGET_REPACKER=$(find ~/fox_work/bootable -name twrpRepacker.cpp | head -n 1)
+        if [ -z "$TARGET_REPACKER" ]; then
+          echo "Error: twrpRepacker.cpp not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_REPACKER..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_twrp_repacker.py "$TARGET_REPACKER"
+
     - name: Patch Recovery keystore2 Init Rule
       run: |
         KEYSTORE2_RC="$HOME/fox_work/bootable/recovery/etc/init/keystore2.rc"

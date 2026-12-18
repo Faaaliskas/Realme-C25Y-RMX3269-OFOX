@@ -113,14 +113,9 @@ on boot
     setprop sys.usb.configfs 1
     write /sys/block/mmcblk0boot0/force_ro 0
     write /sys/block/mmcblk0boot1/force_ro 0
-    # Mount /socko and load flash driver
-    wait /dev/block/by-name/socko
-    mount ext4 /dev/block/by-name/socko /socko ro
-    insmod /socko/sprd_flash_drv.ko
-    insmod /socko/flash_ic_sc2703.ko
-    insmod /socko/flash_ic_ocp8137.ko
-    insmod /socko/flash_ic_ocp8132.ko
-    chmod 0666 /sys/devices/virtual/misc/sprd_flash/test
+    # Mount /socko and load the flash LED modules in the background. The socko
+    # block device can appear later than init's 5-second wait timeout.
+    start flashlight_setup
 
     # Flashlight interface for OrangeFox
     mkdir /flashlight 0777 root root
@@ -425,6 +420,13 @@ service tswake-default /system/bin/hw/vendor.unisoc.hardware.tswake-service
     user root
     group root
     seclabel u:r:recovery:s0
+
+service flashlight_setup /system/bin/sh /system/bin/flashlight_setup.sh
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled
+    oneshot
 
 service flashlight_daemon /system/bin/sh /system/bin/flashlight_daemon.sh
     user root

@@ -18,6 +18,11 @@ service vendor.unisoc.keymaster-4-1 /vendor/bin/hw/android.hardware.keymaster@4.
     group system drmrpc
     disabled
     seclabel u:r:recovery:s0
+    # OrangeFox's recovery init exports LD_LIBRARY_PATH with /system/lib64 first.
+    # That shadows the stock /vendor/lib64 keymaster libraries with recovery's
+    # AOSP libkeymaster_messages.so (which lacks GenerateKeyResponseD1Ev), so the
+    # vendor HAL fails to link.  Resolve vendor libraries first for this service.
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64:/vendor/lib64/hw
 
 service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service.trusty
     class hal
