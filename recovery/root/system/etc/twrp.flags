@@ -24,6 +24,34 @@
 /vbmeta_system           emmc     /dev/block/by-name/vbmeta_system             flags=display=vbmeta-system;slotselect;backup=1;flashimg=1
 /vbmeta_vendor           emmc     /dev/block/by-name/vbmeta_vendor             flags=display=vbmeta-vendor;slotselect;backup=1;flashimg=1
 /vbmeta_product          emmc     /dev/block/by-name/vbmeta_product            flags=display=vbmeta-product;slotselect;backup=1;flashimg=1
+# NV-like partitions (backup=1, no flashimg)
+/ltefixnv1               emmc     /dev/block/by-name/l_fixnv1                  flags=display="LTE FixNV1";slotselect;backup=1;IsPresent=true
+/ltefixnv2               emmc     /dev/block/by-name/l_fixnv2                  flags=display="LTE FixNV2";slotselect;backup=1;IsPresent=true
+/ltedeltanv              emmc     /dev/block/by-name/l_deltanv                 flags=display="LTE DeltaNV";slotselect;backup=1;IsPresent=true
+/lteruntimenv1           emmc     /dev/block/by-name/l_runtimenv1              flags=display="LTE RuntimeNV1";backup=1;IsPresent=true
+/lteruntimenv2           emmc     /dev/block/by-name/l_runtimenv2              flags=display="LTE RuntimeNV2";backup=1;IsPresent=true
+/ltedsp                  emmc     /dev/block/by-name/l_ldsp                    flags=display="LTE DSP";slotselect;backup=1;IsPresent=true
+/ltegdsp                 emmc     /dev/block/by-name/l_gdsp                    flags=display="LTE GDSP";slotselect;backup=1;IsPresent=true
+/lteagdsp                emmc     /dev/block/by-name/l_agdsp                   flags=display="LTE AGDSP";slotselect;backup=1;IsPresent=true
+/ltemodem                emmc     /dev/block/by-name/l_modem                   flags=display="LTE Modem";slotselect;backup=1;IsPresent=true
+/wcnmodem                emmc     /dev/block/by-name/wcnmodem                  flags=display="WCN Modem";slotselect;backup=1;IsPresent=true
+/gnssmodem               emmc     /dev/block/by-name/gnssmodem                 flags=display="GNSS Modem";slotselect;backup=1;IsPresent=true
+/pmsys                   emmc     /dev/block/by-name/pm_sys                    flags=display="PM Sys";slotselect;backup=1;IsPresent=true
+/persist                 ext4     /dev/block/by-name/persist                   flags=display=persist;backup=1;IsPresent=true
+/mnt/vendor              ext4     /dev/block/by-name/prodnv                    flags=display="Vendor NV";backup=1;IsPresent=true
+/miscdata                emmc     /dev/block/by-name/miscdata                  flags=display=MiscData;backup=1;IsPresent=true
+/sysdumpdb               emmc     /dev/block/by-name/sysdumpdb                 flags=display=SysDumpDB;backup=1;IsPresent=true
+/uboot_log               emmc     /dev/block/by-name/uboot_log                 flags=display="U-Boot Log";backup=1;IsPresent=true
+/my_preload              ext4     /dev/block/by-name/my_preload                flags=display=MyPreload;backup=1;IsPresent=true
+/hypervsior              emmc     /dev/block/by-name/hypervsior_a              flags=display=Hypervisor;slotselect;backup=1;IsPresent=true
+/common_rs1              emmc     /dev/block/by-name/common_rs1_a              flags=display="Common RS1";slotselect;backup=1;IsPresent=true
+/common_rs2              emmc     /dev/block/by-name/common_rs2_a              flags=display="Common RS2";slotselect;backup=1;IsPresent=true
+/avbmeta_rs              emmc     /dev/block/by-name/avbmeta_rs_a              flags=display="AVB Meta RS";slotselect;backup=1;IsPresent=true
+/vendor_boot             emmc     /dev/block/by-name/vendor_boot_a             flags=display="Vendor Boot";slotselect;backup=1;IsPresent=true
+/vbmeta_odm              emmc     /dev/block/by-name/vbmeta_odm_a              flags=display="VBMeta ODM";slotselect;backup=1;IsPresent=true
+/vbmeta_system_ext       emmc     /dev/block/by-name/vbmeta_system_ext_a       flags=display="VBMeta System_Ext";slotselect;backup=1;IsPresent=true
+/dtb                     emmc     /dev/block/by-name/dtb_a                     flags=display=dtb;slotselect;backup=1;IsPresent=true
 # Removable storage
 /external_sd             vfat     /dev/block/mmcblk1p1  /dev/block/mmcblk1     flags=display="external_sd";storage;wipeingui;backup=1;removable;fsflags="utf8"
 /usb-otg                 auto     /dev/block/sda1       /dev/block/sda         flags=display="usb-otg";storage;wipeingui;backup=1;removable;fsflags="utf8"
+

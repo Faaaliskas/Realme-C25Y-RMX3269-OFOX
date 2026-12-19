@@ -150,6 +150,49 @@ jobs:
         echo "Patching $KEYSTORE2_RC..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_keystore2_rc.py "$KEYSTORE2_RC"
 
+    - name: Patch Keystore2 Legacy Migration for Locksettings Namespace
+      run: |
+        TARGET_MIGRATOR=$(find ~/fox_work/system/security -name legacy_migrator.rs 2>/dev/null | head -n 1)
+        if [ -z "$TARGET_MIGRATOR" ]; then
+          TARGET_MIGRATOR=$(find ~/fox_work -name legacy_migrator.rs 2>/dev/null | head -n 1)
+        fi
+        if [ -z "$TARGET_MIGRATOR" ]; then
+          echo "Error: keystore2 legacy_migrator.rs not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_MIGRATOR..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_legacy_migrator.py "$TARGET_MIGRATOR"
+
+    - name: Patch Vold Decrypt Legacy Keystore Seeding
+      run: |
+        TARGET_DECRYPT=$(find ~/fox_work/system/vold -name Decrypt.cpp | head -n 1)
+        if [ -z "$TARGET_DECRYPT" ]; then
+          echo "Error: system/vold/Decrypt.cpp not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_DECRYPT..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_decrypt_sqlite.py "$TARGET_DECRYPT"
+
+    - name: Patch Recovery Settings Persistence
+      run: |
+        TARGET_DATA=$(find ~/fox_work/bootable/recovery -name data.cpp | head -n 1)
+        if [ -z "$TARGET_DATA" ]; then
+          echo "Error: bootable/recovery/data.cpp not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_DATA..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_data_settings.py "$TARGET_DATA"
+
+    - name: Patch ROM Label Simplification
+      run: |
+        TARGET_TWRP_FUNC=$(find ~/fox_work/bootable/recovery -name twrp-functions.cpp | head -n 1)
+        if [ -z "$TARGET_TWRP_FUNC" ]; then
+          echo "Error: bootable/recovery/twrp-functions.cpp not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_TWRP_FUNC..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_stock_rom.py "$TARGET_TWRP_FUNC"
+
     - name: Build OrangeFox Recovery
       run: |
         set -x
@@ -240,3 +283,4 @@ jobs:
       with:
         name: OrangeFox-${{ env.DEVICE }}
         path: output/*
+
