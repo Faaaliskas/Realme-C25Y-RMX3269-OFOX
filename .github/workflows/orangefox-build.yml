@@ -114,6 +114,14 @@ jobs:
         echo "Patching $TARGET_METADATA..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_metadata_crypt.py "$TARGET_METADATA"
 
+        TARGET_KEYUTIL="$HOME/fox_work/system/vold/KeyUtil.cpp"
+        if [ ! -f "$TARGET_KEYUTIL" ]; then
+          echo "Error: $TARGET_KEYUTIL not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_KEYUTIL..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_keyutil_keyring.py "$TARGET_KEYUTIL"
+
         TARGET_REPACKER=$(find ~/fox_work/bootable -name twrpRepacker.cpp | head -n 1)
         if [ -z "$TARGET_REPACKER" ]; then
           echo "Error: twrpRepacker.cpp not found!"
