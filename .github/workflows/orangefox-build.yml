@@ -104,6 +104,7 @@ jobs:
         echo "Patching $TARGET_PM..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager.py "$TARGET_PM"
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_unmap.py "$TARGET_PM"
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_super_ro.py "$TARGET_PM"
 
         TARGET_METADATA=$(find ~/fox_work/system/vold -name MetadataCrypt.cpp | head -n 1)
         if [ -z "$TARGET_METADATA" ]; then
