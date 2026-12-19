@@ -10,10 +10,6 @@ OLD_BLOCK = """  \tif (fox_is_miui_rom_installed == "1" || TWFunc::Fox_Property_
   \t     Fox_Current_ROM_IsMIUI = 1;
   \t     gui_msg(Msg("fox_miui_rom=* MIUI ROM (SDK:{1}, {2})")(rom_sdk)(sdknum_to_text(rom_sdk).c_str()));
           } 
-  \telse if (rom_desc.rfind("RMX326", 0) == 0 || finger_print.rfind("realme/", 0) == 0)
-     \t  {
-     \t     gui_msg(Msg("fox_stock_rom=* Stock ROM (SDK:{1}, {2})")(rom_sdk)(sdknum_to_text(rom_sdk).c_str()));
-    \t  }
   \telse
      \t  {
      \t     gui_msg(Msg("fox_custom_rom=* Custom ROM (SDK:{1}, {2})")(rom_sdk)(sdknum_to_text(rom_sdk).c_str()));
@@ -39,7 +35,7 @@ def main() -> int:
 
     if src.count(OLD_BLOCK) != 1:
         print(
-            f"{path}: expected exactly 1 MIUI/stock/custom ROM label block, "
+            f"{path}: expected exactly 1 MIUI/Custom ROM label block, "
             f"found {src.count(OLD_BLOCK)}",
             file=sys.stderr,
         )
