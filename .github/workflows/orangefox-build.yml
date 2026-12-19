@@ -183,16 +183,6 @@ jobs:
         echo "Patching $TARGET_DATA..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_data_settings.py "$TARGET_DATA"
 
-    - name: Patch ROM Label Simplification
-      run: |
-        TARGET_TWRP_FUNC=$(find ~/fox_work/bootable/recovery -name twrp-functions.cpp | head -n 1)
-        if [ -z "$TARGET_TWRP_FUNC" ]; then
-          echo "Error: bootable/recovery/twrp-functions.cpp not found!"
-          exit 1
-        fi
-        echo "Patching $TARGET_TWRP_FUNC..."
-        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_stock_rom.py "$TARGET_TWRP_FUNC"
-
     - name: Build OrangeFox Recovery
       run: |
         set -x
