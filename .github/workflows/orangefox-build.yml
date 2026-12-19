@@ -122,6 +122,16 @@ jobs:
         echo "Patching $TARGET_REPACKER..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_twrp_repacker.py "$TARGET_REPACKER"
 
+    - name: Patch First-Stage Init for Normal Boot
+      run: |
+        INIT_FIRST_STAGE="$HOME/fox_work/system/core/init/first_stage_init.cpp"
+        if [ ! -f "$INIT_FIRST_STAGE" ]; then
+          echo "Error: $INIT_FIRST_STAGE not found!"
+          exit 1
+        fi
+        echo "Patching $INIT_FIRST_STAGE..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_init_second_stage_res.py "$INIT_FIRST_STAGE"
+
     - name: Patch Recovery keystore2 Init Rule
       run: |
         KEYSTORE2_RC="$HOME/fox_work/bootable/recovery/etc/init/keystore2.rc"
