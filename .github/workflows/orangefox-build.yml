@@ -106,6 +106,14 @@ jobs:
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_unmap.py "$TARGET_PM"
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_super_ro.py "$TARGET_PM"
 
+        TARGET_PARTITION=$(find ~/fox_work/bootable -name partition.cpp | head -n 1)
+        if [ -z "$TARGET_PARTITION" ]; then
+          echo "Error: partition.cpp not found!"
+          exit 1
+        fi
+        echo "Patching $TARGET_PARTITION..."
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_vendor_unmount.py "$TARGET_PARTITION"
+
         TARGET_METADATA=$(find ~/fox_work/system/vold -name MetadataCrypt.cpp | head -n 1)
         if [ -z "$TARGET_METADATA" ]; then
           echo "Error: system/vold/MetadataCrypt.cpp not found!"
