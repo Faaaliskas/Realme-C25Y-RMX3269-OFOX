@@ -55,4 +55,6 @@ on property:twrp.vendor.crypto=1
     start vendor.gatekeeper-1-0
     start keystore2
 
+    # Mark that init processed the start request.  partitionmanager still
+    # checks the actual init.svc.* states before calling into keystore2.
     setprop twrp.vendor.crypto.ready 1

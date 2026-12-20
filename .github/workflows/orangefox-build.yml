@@ -103,6 +103,7 @@ jobs:
         fi
         echo "Patching $TARGET_PM..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager.py "$TARGET_PM"
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_super_slot.py "$TARGET_PM"
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_unmap.py "$TARGET_PM"
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_super_ro.py "$TARGET_PM"
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_decrypt_vendor.py "$TARGET_PM"

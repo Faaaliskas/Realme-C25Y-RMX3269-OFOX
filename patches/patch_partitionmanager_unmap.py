@@ -12,6 +12,33 @@ import sys
 
 
 OLD_LOG = '\tLOGINFO("Unmap_Super_Devices\\n");\n'
+OLD_SLOT_BLOCK = (
+    "\t\t\tstd::string blk_device_partition = bare_partition_name;\n"
+    "\t\t\tif (DataManager::GetIntValue(\"of_ab_device\") == 1)\n"
+    "\t\t\t\tblk_device_partition.append(PartitionManager.Get_Active_Slot_Suffix());\n"
+)
+NEW_SLOT_BLOCK = (
+    "\t\t\tstd::string blk_device_partition = bare_partition_name;\n"
+    "\t\t\tif (DataManager::GetIntValue(\"of_ab_device\") == 1) {\n"
+    "\t\t\t\tblk_device_partition.append(PartitionManager.Get_Active_Slot_Suffix());\n"
+    "\t\t\t\t// RMX3269: use the actual device-mapper name for this partition.\n"
+    "\t\t\t\t// If the active slot has no logical partition and recovery fell\n"
+    "\t\t\t\t// back to the other slot's mapping, appending the active suffix\n"
+    "\t\t\t\t// would try to remove a non-existent partition and leave the\n"
+    "\t\t\t\t// real mapping busy.\n"
+    "\t\t\t\tstd::string actual_block = (*iter)->Actual_Block_Device;\n"
+    "\t\t\t\tstd::string actual_dm_name;\n"
+    "\t\t\t\tif (actual_block.find(\"/dev/block/mapper/\") == 0) {\n"
+    "\t\t\t\t\tactual_dm_name = actual_block.substr(strlen(\"/dev/block/mapper/\"));\n"
+    "\t\t\t\t} else if (actual_block.find(\"/dev/block/dm-\") == 0) {\n"
+    "\t\t\t\t\tstd::string dm_name;\n"
+    "\t\t\t\t\tif (android::base::ReadFileToString(\"/sys/block/\" + actual_block.substr(strlen(\"/dev/block/\")) + \"/dm/name\", &dm_name))\n"
+    "\t\t\t\t\t\tactual_dm_name = android::base::Trim(dm_name);\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tif (!actual_dm_name.empty())\n"
+    "\t\t\t\t\tblk_device_partition = actual_dm_name;\n"
+    "\t\t\t}\n"
+)
 OLD_DESTROY = "\t\t\tdestroyed = DestroyLogicalPartition(blk_device_partition);\n"
 
 NEW_LOG = (
@@ -73,8 +100,16 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    if src.count(OLD_SLOT_BLOCK) != 1:
+        print(
+            f"{path}: expected exactly 1 Unmap_Super_Devices slot block, "
+            f"found {src.count(OLD_SLOT_BLOCK)}",
+            file=sys.stderr,
+        )
+        return 1
 
     src = src.replace(OLD_LOG, NEW_LOG, 1)
+    src = src.replace(OLD_SLOT_BLOCK, NEW_SLOT_BLOCK, 1)
     src = src.replace(OLD_DESTROY, NEW_DESTROY, 1)
     with open(path, "w", encoding="utf-8") as f:
         f.write(src)
