@@ -105,6 +105,7 @@ jobs:
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager.py "$TARGET_PM"
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_unmap.py "$TARGET_PM"
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_super_ro.py "$TARGET_PM"
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partitionmanager_decrypt_vendor.py "$TARGET_PM"
 
         TARGET_PARTITION=$(find ~/fox_work/bootable -name partition.cpp | head -n 1)
         if [ -z "$TARGET_PARTITION" ]; then
@@ -113,6 +114,7 @@ jobs:
         fi
         echo "Patching $TARGET_PARTITION..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_vendor_unmount.py "$TARGET_PARTITION"
+        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_partition_data_format.py "$TARGET_PARTITION"
 
         TARGET_METADATA=$(find ~/fox_work/system/vold -name MetadataCrypt.cpp | head -n 1)
         if [ -z "$TARGET_METADATA" ]; then
@@ -180,16 +182,6 @@ jobs:
         fi
         echo "Patching $TARGET_DECRYPT..."
         python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_decrypt_sqlite.py "$TARGET_DECRYPT"
-
-    - name: Patch Recovery Settings Persistence
-      run: |
-        TARGET_DATA=$(find ~/fox_work/bootable/recovery -name data.cpp | head -n 1)
-        if [ -z "$TARGET_DATA" ]; then
-          echo "Error: bootable/recovery/data.cpp not found!"
-          exit 1
-        fi
-        echo "Patching $TARGET_DATA..."
-        python3 ~/fox_work/${{ env.DEVICE_PATH }}/patches/patch_data_settings.py "$TARGET_DATA"
 
     - name: Build OrangeFox Recovery
       run: |

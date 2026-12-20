@@ -55,7 +55,7 @@ def main() -> int:
     with open(path, "r", encoding="utf-8") as f:
         src = f.read()
 
-    if "twrp.vendor.crypto\", \"\") != \"0\"" in src:
+    if "RMX3269: stop vendor Keymaster/Gatekeeper HALs" in src:
         print(f"{path}: already patched")
         return 0
 

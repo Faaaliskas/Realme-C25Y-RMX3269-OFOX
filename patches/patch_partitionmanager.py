@@ -9,6 +9,8 @@ wait for init to finish issuing the starts, then run Decrypt_Data().
 import re
 import sys
 
+MARKER = "RMX3269: start vendor crypto before metadata decrypt"
+
 
 def main() -> int:
     if len(sys.argv) != 2:
@@ -19,7 +21,7 @@ def main() -> int:
     with open(path, "r", encoding="utf-8") as f:
         src = f.read()
 
-    if "twrp.vendor.crypto" in src:
+    if MARKER in src:
         print(f"{path}: already patched")
         return 0
 
@@ -42,8 +44,9 @@ def main() -> int:
     indent = m.group("indent")
     replacement = (
         f"{indent}#ifdef TW_INCLUDE_CRYPTO\n"
-        f"{indent}\t// OrangeFox RMX3269: /vendor is mounted here for good. Ask init to\n"
-        f"{indent}\t// start vendor keymaster/gatekeeper before metadata decryption.\n"
+        f"{indent}\t// {MARKER}.\n"
+        f"{indent}\t// /vendor is mounted here for good. Ask init to start vendor\n"
+        f"{indent}\t// keymaster/gatekeeper before metadata decryption.\n"
         f"{indent}\tif (ven && !ven->Is_Mounted())\n"
         f"{indent}\t\tven->Mount(Display_Error);\n"
         f"{indent}\tif (!android::base::GetBoolProperty(\"twrp.vendor.crypto.ready\", false)) {{\n"

@@ -181,6 +181,9 @@ TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_REPACKTOOLS := true
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_CRYPTO_FBE := true
+# Settings and miscellaneous OrangeFox data live on metadata-decrypted /data
+# so they are available before CE/user-0 decryption.
+FOX_USE_DATA_RECOVERY_FOR_SETTINGS := 1
 TW_USE_FSCRYPT_POLICY := 2
 TW_FORCE_KEYMASTER_VER := true
 OF_DEFAULT_KEYMASTER_VERSION := 4.1
